@@ -98,8 +98,6 @@ curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg 
 echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_VERSION.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list
 sudo apt-get update
 sudo apt-get install -y nodejs
-# do not run 'npm install' as root or with sudo
-sudo su vagrant -c 'npm install'
 #check npm vulnerabilities
 sudo su vagrant -c 'npm audit'
 
@@ -109,6 +107,11 @@ if [ "$VENDOR_CLEAR" = true ] && [ "$RSYNC" = false ]; then
   echo "Clearing VuFind2 vendor directory files..."
   find $VUFIND2_MOUNT/vendor/ \( ! -regex '.*/\..*' \) -name "*" -type f -delete
   echo "...done!"
+  if [ -d "$VUFIND2_MOUNT/node_modules" ]; then
+    echo "Clearing VuFind2 node_modules directory files..."
+    find $VUFIND2_MOUNT/node_modules/ \( ! -regex '.*/\..*' \) -name "*" -type f -delete
+    echo "...done!"
+  fi
 fi
 
 sleep 10
@@ -117,7 +120,9 @@ sudo curl -sS https://getcomposer.org/composer-$COMPOSER_VERSION.phar --output /
 sudo chmod a+x /usr/local/bin/composer
 
 sudo su vagrant -c '/usr/local/bin/composer install'
-sudo su vagrant -c '/usr/local/bin/composer install-build-deps'
+if [ "$VENDOR_INSTALL_BUILD_DEPS" = true ]; then
+  sudo su vagrant -c '/usr/local/bin/composer install-build-deps'
+fi
 #sudo su vagrant -c '/usr/local/bin/composer dump-autoload'
 
 # create log file and change owner

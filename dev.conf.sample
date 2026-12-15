@@ -30,6 +30,7 @@ COMPOSER_VERSION=2                 # v2 is now suitable for all used plugins
 # VuFind2
 LOCAL_CACHE_CLEAR=false            # clear files from local/cache/ folders
 VENDOR_CLEAR=false                 # clear files from vendor/ before running composer
+VENDOR_INSTALL_BUILD_DEPS=false    # if you need to update composer after install
 RSYNC=false                        # only set to 'true' when rsyncing with QEMU
 
 # VuFind2 datasources
